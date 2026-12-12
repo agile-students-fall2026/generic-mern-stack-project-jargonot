@@ -15,10 +15,10 @@ const topics = [
   "Other",
 ];
 const numArticles = 10;
-
+let cachedArticles = null;
 const Catalog = () => {
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState(cachedArticles ?? []);
+  const [loading, setLoading] = useState(cachedArticles === null);
   const [error, setError] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -43,24 +43,34 @@ const Catalog = () => {
     fetchArticles()
       .then((response) => {
         if (cancelled) return;
+
+        cachedArticles = response.data;
         setArticles(response.data);
         setError(null);
       })
       .catch(() => {
         if (cancelled) return;
 
-        setError("Unable to load articles. Please try again.");
+        if (cachedArticles === null) {
+          setError("Unable to load articles. Please try again.");
+        }
       })
       .finally(() => {
         if (!cancelled) {
           setLoading(false);
         }
       });
+
     return () => {
       cancelled = true;
     };
   }, []);
 
+  useEffect(() => {
+    if (!loading && !error) {
+      cachedArticles = articles;
+    }
+  }, [articles, loading, error]);
   const handleSearchChange = (e) => {
     const params = new URLSearchParams(searchParams);
 
