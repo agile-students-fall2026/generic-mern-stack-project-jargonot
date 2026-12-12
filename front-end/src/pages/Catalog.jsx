@@ -76,7 +76,7 @@ const Catalog = () => {
     const limit = 3;
 
     try {
-     const { articles: newArticles, searchStats: stats } =
+      const { articles: newArticles, searchStats: stats } =
         await fetchMoreArticles(searchTerm, searchOffset, limit);
 
       setArticles((previousArticles) => {
@@ -100,7 +100,7 @@ const Catalog = () => {
       setSearchingMore(false);
     }
   };
-  
+
   const handleTopicClick = (newTopic) => {
     setSearchParams(newTopic === "All" ? {} : { topic: newTopic });
   };
@@ -117,12 +117,14 @@ const Catalog = () => {
   const articlesOnPage = results.slice(firstIndex, firstIndex + numArticles);
 
   let message = "";
+
   if (loading) {
-    message = "Loading articles...";
+    message = "Loading articles from our database...";
   } else if (error) {
     message = error;
-  } else if (results.length == 0) {
-    message = "No articles found.";
+  } else if (results.length === 0 && !searchingMore) {
+    message =
+      "No matching articles found in our database. Click 'Search more' to discover additional research papers from arXiv.";
   }
 
   return (
@@ -177,9 +179,15 @@ const Catalog = () => {
                   aria-hidden="true"
                   className="h-6 w-6 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600"
                 />
-                <p className="text-sm text-gray-600">
-                  Searching arXiv and retrieving research articles...
-                </p>
+                <div>
+                  <p className="font-medium text-gray-700">
+                    Searching arXiv for research papers...
+                  </p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    We are retrieving, processing and importing compatible
+                    research papers into our database. This may take a moment.
+                  </p>
+                </div>
               </div>
             )}
 
@@ -251,38 +259,55 @@ const Catalog = () => {
         {message !== "" && (
           <p className="mt-6 text-gray-500 text-center">{message}</p>
         )}
+        {!loading && !error && results.length > 0 && (
+          <div className="mt-6 rounded-lg bg-gray-50 p-4">
+            <p className="font-semibold text-gray-700">
+              {results.length} matching{" "}
+              {results.length === 1 ? "article" : "articles"} found in our
+              database.
+            </p>
 
+            {!searchingMore && (
+              <p className="mt-2 text-sm text-gray-500">
+                Looking for more research papers? Click "Search more" to search
+                arXiv.
+              </p>
+            )}
+          </div>
+        )}
         <section className="mt-6">
           {articlesOnPage.map((article) => (
-            <ArticleCard key={article.id} 
-            details={article}
-            isFavorite={favoriteIds.has(String(article.id))}
-            onToggleFavorite={toggle}
+            <ArticleCard
+              key={article.id}
+              details={article}
+              isFavorite={favoriteIds.has(String(article.id))}
+              onToggleFavorite={toggle}
             />
           ))}
         </section>
-
-        <section className="mt-6 flex items-center justify-between">
-          <button
-            type="button"
-            className="border border-gray-300 rounded-lg p-3 disabled:text-gray-300"
-            onClick={() => handlePageClick(page - 1)}
-            disabled={page <= 1}
-          >
-            Previous
-          </button>
-          <p className="text-gray-500">
-            Page {page} of {pageCount}
-          </p>
-          <button
-            type="button"
-            className="border border-gray-300 rounded-lg p-3 disabled:text-gray-300"
-            onClick={() => handlePageClick(page + 1)}
-            disabled={page >= pageCount}
-          >
-            Next
-          </button>
-        </section>
+        {!loading && !error && pageCount > 1 && (
+          <section className="mt-6 flex items-center justify-between">
+            <button
+              type="button"
+              className="border border-gray-300 rounded-lg p-3 disabled:text-gray-300"
+              onClick={() => handlePageClick(page - 1)}
+              disabled={page <= 1}
+            >
+              Previous
+            </button>
+            <p className="text-gray-500">
+              Page {page} of {pageCount}
+            </p>
+            <button
+              type="button"
+              className="border border-gray-300 rounded-lg p-3 disabled:text-gray-300"
+              onClick={() => handlePageClick(page + 1)}
+              disabled={page >= pageCount}
+            >
+              Next
+            </button>
+          </section>
+        )}
       </div>
     </div>
   );
