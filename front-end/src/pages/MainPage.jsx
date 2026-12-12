@@ -1,6 +1,17 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  getRecommendedArticle,
+  invalidateRecommendedArticle,
+} from "../services/recommendationCache";
+
+function haveTopicsChanged(previousTopics, nextTopics) {
+  return (
+    previousTopics.length !== nextTopics.length ||
+    previousTopics.some((topic) => !nextTopics.includes(topic))
+  );
+}
 
 export default function MainPage() {
   const [username, setUsername] = useState("");
@@ -18,6 +29,7 @@ export default function MainPage() {
   const [topicError, setTopicError] = useState("");
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [recommendationVersion, setRecommendationVersion] = useState(0);
   const availableTopics = allTopics.filter((topic) => !topics.includes(topic));
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
@@ -33,7 +45,14 @@ export default function MainPage() {
         { topics: nextTopics },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setTopics(response.data.favoriteTopics);
+      const updatedTopics = response.data.favoriteTopics ?? [];
+      setTopics(updatedTopics);
+      if (haveTopicsChanged(topics, updatedTopics)) {
+        invalidateRecommendedArticle(token);
+        setArticle(null);
+        setLoading(true);
+        setRecommendationVersion((version) => version + 1);
+      }
       setIsTopicPickerOpen(false);
     } catch {
       setTopicError("Unable to save this topic. Please try again.");
@@ -53,7 +72,14 @@ export default function MainPage() {
         { topics: nextTopics },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setTopics(response.data.favoriteTopics);
+      const updatedTopics = response.data.favoriteTopics ?? [];
+      setTopics(updatedTopics);
+      if (haveTopicsChanged(topics, updatedTopics)) {
+        invalidateRecommendedArticle(token);
+        setArticle(null);
+        setLoading(true);
+        setRecommendationVersion((version) => version + 1);
+      }
     } catch {
       setTopicError("Unable to remove this topic. Please try again.");
     } finally {
@@ -75,13 +101,10 @@ export default function MainPage() {
     let cancelled = false;
     const token = localStorage.getItem("token");
 
-    axios
-      .get("/api/favorites/recommended", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((response) => {
+    getRecommendedArticle(token)
+      .then((recommendedArticle) => {
         if (!cancelled) {
-          setArticle(response.data.data);
+          setArticle(recommendedArticle);
         }
       })
       .catch((error) => {
@@ -98,7 +121,7 @@ export default function MainPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [recommendationVersion]);
 
   useEffect(() => {
     let cancelled = false;
@@ -279,12 +302,12 @@ export default function MainPage() {
             <p className="text-gray-600">Today's article is unavailable.</p>
           )}
         </section>
-        <a
+        <Link
           className="rounded-lg bg-purple-600 px-5 py-3 font-semibold text-white hover:bg-purple-700"
-          href="/articles"
+          to="/articles"
         >
           Browse All Articles
-        </a>
+        </Link>
       </main>
     </div>
   );
