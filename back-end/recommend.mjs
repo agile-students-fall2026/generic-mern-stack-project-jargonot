@@ -1,9 +1,18 @@
 import Article from "./models/Article.mjs";
 
-export async function recommendArticle(favorites, favoriteTopics = []) {
+export async function recommendArticle(
+  favorites,
+  favoriteTopics = [],
+  excludedArticleId
+) {
   const favoriteIds = favorites.map((f) => f._id);
 
-  const candidates = await Article.find({ _id: { $nin: favoriteIds } });
+  const candidateQuery = { _id: { $nin: favoriteIds } };
+  if (excludedArticleId) {
+    candidateQuery.arxivId = { $ne: excludedArticleId };
+  }
+
+  const candidates = await Article.find(candidateQuery);
   if (candidates.length === 0) return null;
 
   const preferredTopics = new Set(favoriteTopics);

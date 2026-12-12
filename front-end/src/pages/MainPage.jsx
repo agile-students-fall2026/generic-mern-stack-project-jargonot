@@ -1,6 +1,17 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  getRecommendedArticle,
+  invalidateRecommendedArticle,
+} from "../services/recommendationCache";
+
+function haveTopicsChanged(previousTopics, nextTopics) {
+  return (
+    previousTopics.length !== nextTopics.length ||
+    previousTopics.some((topic) => !nextTopics.includes(topic))
+  );
+}
 
 export default function MainPage() {
   const [username, setUsername] = useState("");
@@ -18,6 +29,9 @@ export default function MainPage() {
   const [topicError, setTopicError] = useState("");
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshingRecommendation, setRefreshingRecommendation] = useState(false);
+  const [recommendationError, setRecommendationError] = useState("");
+  const [recommendationVersion, setRecommendationVersion] = useState(0);
   const availableTopics = allTopics.filter((topic) => !topics.includes(topic));
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
@@ -33,7 +47,14 @@ export default function MainPage() {
         { topics: nextTopics },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setTopics(response.data.favoriteTopics);
+      const updatedTopics = response.data.favoriteTopics ?? [];
+      setTopics(updatedTopics);
+      if (haveTopicsChanged(topics, updatedTopics)) {
+        invalidateRecommendedArticle(token);
+        setArticle(null);
+        setLoading(true);
+        setRecommendationVersion((version) => version + 1);
+      }
       setIsTopicPickerOpen(false);
     } catch {
       setTopicError("Unable to save this topic. Please try again.");
@@ -53,7 +74,14 @@ export default function MainPage() {
         { topics: nextTopics },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setTopics(response.data.favoriteTopics);
+      const updatedTopics = response.data.favoriteTopics ?? [];
+      setTopics(updatedTopics);
+      if (haveTopicsChanged(topics, updatedTopics)) {
+        invalidateRecommendedArticle(token);
+        setArticle(null);
+        setLoading(true);
+        setRecommendationVersion((version) => version + 1);
+      }
     } catch {
       setTopicError("Unable to remove this topic. Please try again.");
     } finally {
@@ -71,17 +99,40 @@ export default function MainPage() {
 
     navigate(`/articles?q=${encodeURIComponent(term)}`);
   };
+  const handleGetAnotherArticle = async () => {
+    const token = localStorage.getItem("token");
+    const currentArticleId = article?.id ?? article?.arxivId;
+    if (!currentArticleId || refreshingRecommendation) {
+      return;
+    }
+
+    setRefreshingRecommendation(true);
+    setRecommendationError("");
+    invalidateRecommendedArticle(token);
+
+    try {
+      const nextArticle = await getRecommendedArticle(token, currentArticleId);
+      setArticle(nextArticle);
+    } catch (error) {
+      console.error("Failed to get another article:", error);
+      setRecommendationError(
+        error.response?.status === 404
+          ? "No other article is available."
+          : "Unable to get another article. Please try again."
+      );
+    } finally {
+      setRefreshingRecommendation(false);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     const token = localStorage.getItem("token");
 
-    axios
-      .get("/api/favorites/recommended", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((response) => {
+    getRecommendedArticle(token)
+      .then((recommendedArticle) => {
         if (!cancelled) {
-          setArticle(response.data.data);
+          setArticle(recommendedArticle);
         }
       })
       .catch((error) => {
@@ -98,7 +149,7 @@ export default function MainPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [recommendationVersion]);
 
   useEffect(() => {
     let cancelled = false;
@@ -241,6 +292,25 @@ export default function MainPage() {
 
         <section className="mb-8">
           <h3 className="mb-4 text-xl font-bold">Today's Pick</h3>
+          <button
+            type="button"
+            className="mb-4 inline-flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-3 font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={handleGetAnotherArticle}
+            disabled={loading || refreshingRecommendation || !article}
+          >
+            {refreshingRecommendation && (
+              <span
+                aria-hidden="true"
+                className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+              />
+            )}
+            {refreshingRecommendation ? "Getting another..." : "Get another one!"}
+          </button>
+          {recommendationError && (
+            <p className="mb-4 text-sm text-red-600" role="alert">
+              {recommendationError}
+            </p>
+          )}
 
           {loading ? (
             <p className="text-gray-600">Loading today's article...</p>
@@ -279,12 +349,12 @@ export default function MainPage() {
             <p className="text-gray-600">Today's article is unavailable.</p>
           )}
         </section>
-        <a
+        <Link
           className="rounded-lg bg-purple-600 px-5 py-3 font-semibold text-white hover:bg-purple-700"
-          href="/articles"
+          to="/articles"
         >
           Browse All Articles
-        </a>
+        </Link>
       </main>
     </div>
   );
