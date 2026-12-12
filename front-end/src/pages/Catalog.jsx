@@ -15,14 +15,14 @@ const topics = [
   "Other",
 ];
 const numArticles = 10;
-
+let cachedArticles = null;
 const Catalog = () => {
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState(cachedArticles ?? []);
+  const [loading, setLoading] = useState(cachedArticles === null);
   const [error, setError] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
+  const searchTerm = searchParams.get("q") || "";
   const requestedTopic = searchParams.get("topic");
   const topic = topics.includes(requestedTopic) ? requestedTopic : "All";
   const [page, setPage] = useState(1);
@@ -43,26 +43,45 @@ const Catalog = () => {
     fetchArticles()
       .then((response) => {
         if (cancelled) return;
+
+        cachedArticles = response.data;
         setArticles(response.data);
         setError(null);
       })
       .catch(() => {
         if (cancelled) return;
 
-        setError("Unable to load articles. Please try again.");
+        if (cachedArticles === null) {
+          setError("Unable to load articles. Please try again.");
+        }
       })
       .finally(() => {
         if (!cancelled) {
           setLoading(false);
         }
       });
+
     return () => {
       cancelled = true;
     };
   }, []);
 
+  useEffect(() => {
+    if (!loading && !error) {
+      cachedArticles = articles;
+    }
+  }, [articles, loading, error]);
   const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
+    const params = new URLSearchParams(searchParams);
+
+    if (e.target.value) {
+      params.set("q", e.target.value);
+    } else {
+      params.delete("q");
+    }
+
+    setSearchParams(params, { replace: true });
+
     setPage(1);
     setSearchOffset(0);
     setMoreError(null);
@@ -102,7 +121,15 @@ const Catalog = () => {
   };
 
   const handleTopicClick = (newTopic) => {
-    setSearchParams(newTopic === "All" ? {} : { topic: newTopic });
+    const params = new URLSearchParams(searchParams);
+
+    if (newTopic === "All") {
+      params.delete("topic");
+    } else {
+      params.set("topic", newTopic);
+    }
+
+    setSearchParams(params);
   };
 
   const handlePageClick = (newPage) => {
