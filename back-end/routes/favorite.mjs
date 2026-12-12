@@ -44,11 +44,21 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/recommended", async (req, res) => {
+  const excludedArticleId = req.query.exclude;
+  if (
+    excludedArticleId !== undefined &&
+    (typeof excludedArticleId !== "string" ||
+      !/^\d{4}\.\d{4,5}$/.test(excludedArticleId))
+  ) {
+    return res.status(400).json({ error: "Invalid excluded article ID" });
+  }
+
   try {
     const user = await User.findById(req.user.id).populate("favorites");
     const article = await recommendArticle(
       user?.favorites ?? [],
-      user?.favoriteTopics ?? []
+      user?.favoriteTopics ?? [],
+      excludedArticleId
     );
 
     if (!article) {

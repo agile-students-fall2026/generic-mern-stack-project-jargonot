@@ -3,20 +3,23 @@ import axios from "axios";
 const recommendationCache = new Map();
 const recommendationRequests = new Map();
 
-export function getRecommendedArticle(token) {
-  const cachedArticle = recommendationCache.get(token);
-  if (cachedArticle) {
-    return Promise.resolve(cachedArticle);
-  }
+export function getRecommendedArticle(token, excludeArticleId) {
+  if (!excludeArticleId) {
+    const cachedArticle = recommendationCache.get(token);
+    if (cachedArticle) {
+      return Promise.resolve(cachedArticle);
+    }
 
-  const cachedRequest = recommendationRequests.get(token);
-  if (cachedRequest) {
-    return cachedRequest;
+    const cachedRequest = recommendationRequests.get(token);
+    if (cachedRequest) {
+      return cachedRequest;
+    }
   }
 
   const request = axios
     .get("/api/favorites/recommended", {
       headers: { Authorization: `Bearer ${token}` },
+      params: excludeArticleId ? { exclude: excludeArticleId } : undefined,
     })
     .then(({ data }) => {
       if (recommendationRequests.get(token) === request) {

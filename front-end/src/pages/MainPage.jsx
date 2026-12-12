@@ -29,6 +29,8 @@ export default function MainPage() {
   const [topicError, setTopicError] = useState("");
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshingRecommendation, setRefreshingRecommendation] = useState(false);
+  const [recommendationError, setRecommendationError] = useState("");
   const [recommendationVersion, setRecommendationVersion] = useState(0);
   const availableTopics = allTopics.filter((topic) => !topics.includes(topic));
   const navigate = useNavigate();
@@ -97,6 +99,32 @@ export default function MainPage() {
 
     navigate(`/articles?q=${encodeURIComponent(term)}`);
   };
+  const handleGetAnotherArticle = async () => {
+    const token = localStorage.getItem("token");
+    const currentArticleId = article?.id ?? article?.arxivId;
+    if (!currentArticleId || refreshingRecommendation) {
+      return;
+    }
+
+    setRefreshingRecommendation(true);
+    setRecommendationError("");
+    invalidateRecommendedArticle(token);
+
+    try {
+      const nextArticle = await getRecommendedArticle(token, currentArticleId);
+      setArticle(nextArticle);
+    } catch (error) {
+      console.error("Failed to get another article:", error);
+      setRecommendationError(
+        error.response?.status === 404
+          ? "No other article is available."
+          : "Unable to get another article. Please try again."
+      );
+    } finally {
+      setRefreshingRecommendation(false);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     const token = localStorage.getItem("token");
@@ -264,6 +292,25 @@ export default function MainPage() {
 
         <section className="mb-8">
           <h3 className="mb-4 text-xl font-bold">Today's Pick</h3>
+          <button
+            type="button"
+            className="mb-4 inline-flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-3 font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={handleGetAnotherArticle}
+            disabled={loading || refreshingRecommendation || !article}
+          >
+            {refreshingRecommendation && (
+              <span
+                aria-hidden="true"
+                className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+              />
+            )}
+            {refreshingRecommendation ? "Getting another..." : "Get another one!"}
+          </button>
+          {recommendationError && (
+            <p className="mb-4 text-sm text-red-600" role="alert">
+              {recommendationError}
+            </p>
+          )}
 
           {loading ? (
             <p className="text-gray-600">Loading today's article...</p>
