@@ -174,7 +174,7 @@ const Catalog = () => {
             Search articles
           </label>
 
-          <div className="flex items-center gap-3 border border-[var(--text)] bg-white p-1 pl-4">
+          <div className="flex items-center gap-3 border border-[var(--text)] bg-[var(--surface)] p-1 pl-4">
             <svg
               width="18"
               height="18"
@@ -200,7 +200,7 @@ const Catalog = () => {
 
             <button
               type="button"
-              className="bg-[var(--text-h)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[var(--accent)] disabled:opacity-50"
+              className="bg-[var(--button-bg)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[var(--button-text)] hover:bg-[var(--accent-button-bg)] hover:text-white disabled:opacity-50"
               onClick={handleSearchMore}
               disabled={searchingMore || loading}
             >
