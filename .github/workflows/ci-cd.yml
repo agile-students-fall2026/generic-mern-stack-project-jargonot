@@ -20,11 +20,11 @@ jobs:
           node-version: 22
 
       - name: Install backend dependencies
-        run: npm ci
+        run: npm install
         working-directory: back-end
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
         working-directory: front-end
 
       - name: Test backend
