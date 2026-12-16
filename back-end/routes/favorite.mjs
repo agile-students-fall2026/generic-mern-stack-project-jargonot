@@ -54,7 +54,10 @@ router.get("/recommended", async (req, res) => {
   }
 
   try {
-    const user = await User.findById(req.user.id).populate("favorites");
+    const user = await User.findById(req.user.id).populate({
+      path: "favorites",
+      select: "topic keywords",
+    });
     const article = await recommendArticle(
       user?.favorites ?? [],
       user?.favoriteTopics ?? [],

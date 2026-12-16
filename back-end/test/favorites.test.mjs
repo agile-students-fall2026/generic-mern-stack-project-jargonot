@@ -13,7 +13,7 @@ const makeArticle = (arxivId, title, topic) => {
     arxivId,
     title,
     topic,
-    tags: [],
+    keywords: [],
     toObject() {
       return { ...this };
     },
@@ -54,6 +54,9 @@ describe("Favourites API", () => {
       arxivId === favorite.arxivId ? favorite : null
     );
     sinon.stub(Article, "find").resolves([candidate]);
+    sinon.stub(Article, "findById").callsFake(async (id) =>
+      id === candidate._id ? candidate : null
+    );
   });
 
   after(() => {
@@ -86,6 +89,21 @@ describe("Favourites API", () => {
       expect(res.status).to.equal(200);
       expect(res.body.data).to.be.an("object");
       expect(res.body.data).to.have.property("id");
+    });
+
+    it("scores projected candidate fields and loads only the selected article", async () => {
+      const res = await request(app)
+        .get("/api/favorites/recommended")
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(res.status).to.equal(200);
+      expect(Article.find.firstCall.args[1]).to.deep.equal({
+        _id: 1,
+        arxivId: 1,
+        topic: 1,
+        keywords: 1,
+      });
+      expect(Article.findById.calledWith(candidate._id)).to.equal(true);
     });
 
     it("does not recommend an article already favourited", async () => {
