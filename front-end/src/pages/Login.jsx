@@ -77,7 +77,7 @@ function Login() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Enter your email"
-                className="w-full border border-[var(--border)] bg-white px-5 py-4 text-base outline-none focus:border-[var(--accent)]"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
               />
             </div>
 
@@ -96,7 +96,7 @@ function Login() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Enter your password"
-                className="w-full border border-[var(--border)] bg-white px-5 py-4 text-base outline-none focus:border-[var(--accent)]"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
               />
             </div>
 
@@ -123,7 +123,7 @@ function Login() {
             {/* Login button */}
             <button
               type="submit"
-              className="mt-2 w-full bg-[var(--accent)] py-5 text-sm font-bold uppercase tracking-widest text-white transition-colors hover:bg-[var(--accent-hover)]"
+              className="mt-2 w-full bg-[var(--accent-button-bg)] py-5 text-sm font-bold uppercase tracking-widest text-[var(--accent-button-text)] transition-colors hover:bg-[var(--accent-button-hover)]"
             >
               Log In
             </button>
