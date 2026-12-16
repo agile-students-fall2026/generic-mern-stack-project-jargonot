@@ -221,3 +221,28 @@
 .article-content .ltx_listingline math[display="inline"] {
   display: inline math;
 }
+
+/* Source code listing formatting */
+
+.article-content .ltx_lstlisting .ltx_listing {
+  white-space: normal;
+}
+
+.article-content .ltx_lstlisting .ltx_listingline {
+  display: block;
+  white-space: normal;
+  margin: 0;
+  padding: 0.15rem 0;
+  line-height: 1.5;
+}
+
+.article-content .ltx_lstlisting .ltx_font_typewriter {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.article-content .ltx_lstlisting .ltx_lst_space {
+  white-space: pre;
+}
