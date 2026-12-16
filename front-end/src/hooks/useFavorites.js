@@ -40,7 +40,9 @@ export default function useFavorites() {
         .get("/api/favorites", authConfig())
         .then((res) => {
           publishFavoriteIds(
-            new Set(res.data.data.map((article) => String(article.id ?? article._id)))
+            new Set(
+              res.data.data.map((article) => String(article.id ?? article._id))
+            )
           );
         })
         .catch((err) => {
@@ -61,26 +63,54 @@ export default function useFavorites() {
     };
   }, []);
 
-  const toggle = useCallback(async (articleId) => {
-    setError(null);
-    const id = String(articleId);
-    const previousIds = new Set(cachedFavoriteIds ?? favoriteIds);
-    const wasFavorite = previousIds.has(id);
-    const nextIds = new Set(previousIds);
-    wasFavorite ? nextIds.delete(id) : nextIds.add(id);
-    publishFavoriteIds(nextIds);
+  const toggle = useCallback(
+    async (articleId) => {
+      setError(null);
+      const id = String(articleId);
+      const previousIds = new Set(cachedFavoriteIds ?? favoriteIds);
+      const wasFavorite = previousIds.has(id);
+      const nextIds = new Set(previousIds);
+      wasFavorite ? nextIds.delete(id) : nextIds.add(id);
+      publishFavoriteIds(nextIds);
 
-    try {
-      if (wasFavorite) {
-        await axios.delete(`/api/favorites/${id}`, authConfig());
-      } else {
-        await axios.post(`/api/favorites/${id}`, null, authConfig());
+      try {
+        if (wasFavorite) {
+          await axios.delete(`/api/favorites/${id}`, authConfig());
+        } else {
+          await axios.post(`/api/favorites/${id}`, null, authConfig());
+        }
+      } catch (err) {
+        publishFavoriteIds(previousIds);
+        setError(err.message);
       }
-    } catch (err) {
-      publishFavoriteIds(previousIds);
-      setError(err.message);
-    }
-  }, [favoriteIds]);
+    },
+    [favoriteIds]
+  );
+  const removeFavorite = useCallback(
+    async (articleId) => {
+      setError(null);
 
-  return { favoriteIds, loading, error, toggle };
+      const id = String(articleId);
+      const previousIds = new Set(cachedFavoriteIds ?? favoriteIds);
+      const nextIds = new Set(previousIds);
+
+      nextIds.delete(id);
+      publishFavoriteIds(nextIds);
+
+      try {
+        await axios.delete(`/api/favorites/${id}`, authConfig());
+      } catch (err) {
+        const restoredIds = new Set(cachedFavoriteIds ?? []);
+        if (previousIds.has(id)) {
+          restoredIds.add(id);
+        }
+        publishFavoriteIds(restoredIds);
+        setError(err.message);
+        throw err;
+      }
+    },
+    [favoriteIds]
+  );
+
+  return { favoriteIds, loading, error, toggle, removeFavorite };
 }

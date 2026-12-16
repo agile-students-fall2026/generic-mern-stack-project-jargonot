@@ -5,12 +5,16 @@ import { recommendArticle } from "../recommend.mjs";
 import { param, validationResult } from "express-validator";
 import authenticateToken from "../middleware/authenticateToken.mjs";
 
-
 const router = Router();
 router.use(authenticateToken);
 
 const loadFavorites = async (userId) => {
-  const user = await User.findById(userId).populate("favorites");
+  const user = await User.findById(userId).populate({
+    path: "favorites",
+    select:
+      "arxivId title authors abstract topic publication thumbnailUrl publishedDate readingTimeMinutes",
+  });
+
   return user?.favorites ?? [];
 };
 
@@ -80,7 +84,9 @@ router.get("/recommended", async (req, res) => {
 router.post("/:articleId", validateArticleId, async (req, res) => {
   const { articleId } = req.params;
 
-  const article = await Article.findOne({ arxivId: articleId });
+  const article = await Article.findOne({
+    arxivId: articleId,
+  }).select("_id");
   if (!article) return res.status(404).json({ error: "Article not found" });
 
   const user = await User.findById(req.user.id);
@@ -90,11 +96,16 @@ router.post("/:articleId", validateArticleId, async (req, res) => {
 
   user.favorites.push(article._id);
   await user.save();
-  res.status(201).json({ data: await loadFavorites(req.user.id) });
+  res.status(201).json({
+    message: "Favourite added successfully",
+    articleId,
+  });
 });
 
 router.delete("/:articleId", validateArticleId, async (req, res) => {
-  const article = await Article.findOne({ arxivId: req.params.articleId });
+  const article = await Article.findOne({
+    arxivId: req.params.articleId,
+  }).select("_id");
   if (!article) return res.status(404).json({ error: "Favourite not found" });
 
   const user = await User.findById(req.user.id);
