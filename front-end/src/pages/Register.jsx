@@ -54,97 +54,158 @@ function Register() {
       });
   }
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center">
-      <div className="w-full max-w-md p-8">
-        <h1 className="text-3xl font-bold text-center">Create an Account</h1>
-        <p className="text-gray-500 text-center mt-2">
-          Join Jargnot to simplify your research experience
-        </p>
-        <form onSubmit={handleRegister} className="mt-8 flex flex-col gap-4">
-          {/* Name */}
-          <div>
-            <label htmlFor="name" className="block mb-2 font-medium">
-              Full Name
-            </label>
-            <input
-              type="text"
-              id="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Enter your full name"
-              className="w-full border border-gray-300 rounded-lg p-3"
-            />
-            <p className="text-sm text-gray-500">Current name: {name}</p>
+    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
+      {/* Masthead */}
+      <header className="mx-auto w-full max-w-5xl px-12">
+        <div className="border-b-4 border-double border-[var(--text-h)] pt-7 pb-5 text-center">
+          <div className="font-serif text-6xl font-bold tracking-tight">
+            Jargonot
           </div>
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="block mb-2 font-medium">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
-              className="w-full border border-gray-300 rounded-lg p-3"
-            />
-          </div>
-          {/* Password */}
 
-          <div>
-            <label htmlFor="password" className="block mb-2 font-medium ">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              id="password"
-              placeholder="Create a password"
-              className="w-full border border-gray-300 rounded-lg p-3"
-            />
-          </div>
-          {/* Confirm Password */}
+          <p className="!mt-2 font-serif text-sm italic text-[var(--text)]">
+            Research, made readable
+          </p>
+        </div>
+      </header>
 
-          <div>
-            <label htmlFor="confirmPassword" className="block mb-2 font-medium">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              required
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Confirm your password"
-              className="w-full border border-gray-300 rounded-lg p-3"
-            />
-          </div>
-          {error !== "" ? (
-            <p className="text-red-600 text-sm text-center">{error}</p>
-          ) : null}
-          {/* Register Buttin */}
-          <button
-            type="submit"
-            className="w-full bg-purple-600 text-white p-3 rounded-lg font-semibold hover:bg-purple-700"
+      {/* Registration form */}
+      <main className="flex flex-1 items-start justify-center px-12 pt-12 pb-12">
+        <div className="w-full max-w-md">
+          <h1 className="!m-0 !text-5xl text-center tracking-tight">
+            Create an account.
+          </h1>
+
+          <p className="!mt-4 text-center font-serif text-lg italic text-[var(--text)]">
+            Begin your research journey.
+          </p>
+
+          <form
+            onSubmit={handleRegister}
+            className="mt-8 flex flex-col gap-4 text-left"
           >
-            Create Account
-          </button>
-        </form>
+            {/* Name */}
+            <div>
+              <label
+                htmlFor="name"
+                className="mb-2 block text-base font-medium"
+              >
+                Full Name
+              </label>
 
-        <p className="text-center mt-6 text-gray-600">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="text-purple-600 font-semibold hover:underline"
-          >
-            Log In
-          </Link>
-        </p>
-      </div>
+              <input
+                type="text"
+                id="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Enter your full name"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+
+            {/* Email */}
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-base font-medium"
+              >
+                Email
+              </label>
+
+              <input
+                type="email"
+                id="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Enter your email"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-2 block text-base font-medium"
+              >
+                Password
+              </label>
+
+              <input
+                type="password"
+                id="password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Create a password"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
+              />
+
+              <p className="!mt-2 text-xs text-[var(--text)]">
+                At least 8 characters.
+              </p>
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+              <label
+                htmlFor="confirmPassword"
+                className="mb-2 block text-base font-medium"
+              >
+                Confirm Password
+              </label>
+
+              <input
+                type="password"
+                id="confirmPassword"
+                required
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                placeholder="Confirm your password"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+
+            {/* Error message */}
+            {error !== "" && (
+              <p
+                role="alert"
+                className="border-l-2 border-[var(--accent)] bg-[var(--accent-bg)] p-3 text-sm text-[var(--accent)]"
+              >
+                {error}
+              </p>
+            )}
+
+            {/* Register button */}
+            <button
+              type="submit"
+              className="mt-2 w-full bg-[var(--accent-button-bg)] py-5 text-sm font-bold uppercase tracking-widest text-[var(--accent-button-text)] transition-colors hover:bg-[var(--accent-button-hover)]"
+            >
+              Create Account
+            </button>
+          </form>
+
+          {/* Login link */}
+          <p className="!mt-7 text-center text-base text-[var(--text)]">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-[var(--accent)] hover:underline"
+            >
+              Log In
+            </Link>
+          </p>
+        </div>
+      </main>
+      <footer className="mx-auto w-full max-w-5xl px-12 pb-8">
+        <div className="flex items-center justify-between border-t-4 border-double border-[var(--text-h)] pt-4">
+          <span className="font-serif text-xl font-bold">Jargonot</span>
+
+          <span className="font-serif text-sm italic text-[var(--text)]">
+            Research, made readable.
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
