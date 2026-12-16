@@ -1,7 +1,8 @@
 .article-content {
   line-height: 1.8;
   color: CanvasText;
-  overflow-wrap: break-word;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .article-content p {
@@ -29,6 +30,19 @@
   font-weight: 600;
   margin-top: 1rem;
   margin-bottom: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .article-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .article-content th,
+  .article-content td {
+    padding: 0.5rem;
+  }
 }
 
 .article-content figure {
@@ -68,8 +82,12 @@
 }
 
 .article-content a {
-  color: #7c3aed;
+  color: var(--accent);
   text-decoration: underline;
+}
+
+.article-content a:hover {
+  color: var(--accent-hover);
 }
 
 .article-content .ltx_title_document,

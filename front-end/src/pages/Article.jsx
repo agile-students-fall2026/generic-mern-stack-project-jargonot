@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import BackButton from "./Back_Button";
 import DOMPurify from "dompurify";
 import { getArticle } from "../services/articleCache";
 import useFavorites from "../hooks/useFavorites";
 import FavoriteButton from "./Favorite_Button";
 import axios from "axios";
+import ArticlePageLayout from "./ArticlePageLayout";
 import "../styles/Article.css";
 
 const sanitizeOptions = {
@@ -104,7 +105,7 @@ function addGlossaryButtons(html, glossary, activeIndex) {
         const button = document.createElement("button");
         button.type = "button";
         button.className =
-          "cursor-pointer rounded-sm bg-purple-100 px-0.5 text-purple-800 underline decoration-dotted underline-offset-2 hover:bg-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500";
+          "cursor-pointer rounded-sm bg-[var(--accent-bg)] px-0.5 text-[var(--accent)] underline decoration-dotted underline-offset-2 hover:bg-[var(--accent-border)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]";
         button.dataset.glossaryIndex = String(entry.index);
         button.setAttribute(
           "aria-expanded",
@@ -157,7 +158,7 @@ function renderBodyWithGlossary(body, glossary, activeIndex) {
           aria-expanded={entry.index === activeIndex}
           aria-haspopup="dialog"
           aria-controls="jargon-popup"
-          className="cursor-pointer rounded-sm bg-purple-100 px-0.5 text-purple-800 underline decoration-dotted underline-offset-2 hover:bg-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+          className="cursor-pointer rounded-sm bg-[var(--accent-bg)] px-0.5 text-[var(--accent)] underline decoration-dotted underline-offset-2 hover:bg-[var(--accent-border)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
         >
           {term}
         </button>
@@ -233,10 +234,22 @@ export default function Article() {
   );
 
   if (loading) {
-    return <p role="status" aria-live="polite">Loading Article...</p>;
+    return (
+      <ArticlePageLayout>
+        <p role="status" aria-live="polite" className="py-12 text-sm text-[var(--text)]">
+          Loading Article...
+        </p>
+      </ArticlePageLayout>
+    );
   }
   if (error || !article) {
-    return <p>{error ?? "Unable to load article."}</p>;
+    return (
+      <ArticlePageLayout>
+        <p role="alert" className="py-12 text-sm text-[var(--accent)]">
+          {error ?? "Unable to load article."}
+        </p>
+      </ArticlePageLayout>
+    );
   }
 
   const handleGlossaryClick = (event) => {
@@ -311,120 +324,115 @@ export default function Article() {
             .concat(", and ", article.authors.slice(-1));
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-xl font-bold text-purple-600">
-          <Link to="/mainpage">Jargonot</Link>
-        </h2>
-        <a
-          className="font-semibold text-purple-600 hover:underline"
-          href="/dashboard"
-        >
-          My Dashboard
-        </a>
-      </header>
-      <section className="mt-2 mx-4 flex justify-start">
-        <BackButton />
-      </section>
+    <ArticlePageLayout>
+        <div className="pt-5">
+          <BackButton />
+        </div>
 
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
-        <div className="mb-2 grid grid-cols-2">
+        <div className="mb-2 mt-6 grid grid-cols-2 border-b border-[var(--border)]">
           <button
+            type="button"
             onClick={() =>
               navigate(`/articles/${article.id}`, { state: { article } })
             }
-            className="bg-gray-600 text-white py-3 font-semibold"
+            className="border-b-2 border-[var(--accent)] px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--accent)]"
           >
             Original
           </button>
           <button
+            type="button"
             onClick={() =>
               navigate(`/articles/${article.id}/dejargoned/b`, {
                 state: { article },
               })
             }
-            className="bg-purple-600 text-white py-3 font-semibold hover:bg-purple-700"
+            className="border-b-2 border-transparent px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--text)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
           >
             De-Jargoned
           </button>
         </div>
 
-        <div className="m-4">
-          <p className="text-lg text-zinc-600 text-left font-semibold uppercase">
-            {article.topic} | {article.publication}
+        <header className="border-b border-[var(--border)] !pt-6 !pb-6 sm:!pt-8 sm:!pb-8">
+          <p className="!mb-5 break-words text-xs font-bold uppercase leading-relaxed tracking-widest text-[var(--accent)] sm:!mb-8">
+            {article.topic} · {article.publication}
           </p>
-        </div>
-
-        <div className="mb-2">
-          <div className="flex items-start justify-between gap-4">
-            <p className="mb-2 text-3xl text-left font-bold">{article.title}</p>
+          <div className="flex items-start justify-between gap-3 sm:gap-4">
+            <h1 className="!m-0 min-w-0 break-words !text-3xl tracking-tight sm:!text-5xl">
+              {article.title}
+            </h1>
             <FavoriteButton
               isFavorite={favoriteIds.has(String(article.id))}
               onToggle={() => toggle(article.id)}
             />
           </div>
-        </div>
-        <div className="mb-4">
-          <p className="text-base text-left">Authored by {authorList}</p>
-        </div>
-        {article.thumbnailUrl && (
-          <img
-            className="article-image-background mb-2 object-contain w-full max-h-96"
-            src={article.thumbnailUrl}
-            alt={article.title}
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        )}
-        <div className="m-2">
-          <p className="mb-2 text-sm text-zinc-500 text-left font-semibold">
-            {new Date(article.publishedDate).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            })}
-            {" | "}
-            {article.readingTimeMinutes} min read
+          <p className="!mt-3 font-serif text-base italic leading-relaxed text-[var(--text)] sm:text-lg">
+            By {authorList}
           </p>
-        </div>
-                <div className="m-2 text-left">
-          <button
-            type="button"
-            className="cursor-pointer text-sm font-semibold text-purple-600 hover:underline"
-            onClick={() => {
-              setReportStatus("");
-              setIsReportOpen(true);
-            }}
-          >
-            Report an issue
-          </button>
-        </div>
-        <div className="mb-2 text-base text-left">
-          {article.bodyHTML ? (
-            <div
-              className="article-content"
-              onClick={handleGlossaryClick}
-              dangerouslySetInnerHTML={{ __html: safeHTML }}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[var(--text)]">
+              {new Date(article.publishedDate).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+              {" · "}
+              {article.readingTimeMinutes} min read
+            </p>
+            <button
+              type="button"
+              className="text-xs font-bold uppercase tracking-wider text-[var(--accent)] hover:underline"
+              onClick={() => {
+                setReportStatus("");
+                setIsReportOpen(true);
+              }}
+            >
+              Report an issue
+            </button>
+          </div>
+        </header>
+
+        {article.thumbnailUrl && (
+          <figure className="mt-8">
+            <img
+              className="article-image-background max-h-[34rem] w-full border border-[var(--border)] object-contain p-4"
+              src={article.thumbnailUrl}
+              alt={article.title}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
-          ) : (
-            <p onClick={handleGlossaryClick}>{articleBody}</p>
-          )}
-        </div>
+          </figure>
+        )}
+
+        <section className="mt-8">
+          <div className="article-content mb-2 text-base text-left">
+            {article.bodyHTML ? (
+              <div
+                className="font-serif"
+                onClick={handleGlossaryClick}
+                dangerouslySetInnerHTML={{ __html: safeHTML }}
+              />
+            ) : (
+              <p className="font-serif" onClick={handleGlossaryClick}>
+                {articleBody}
+              </p>
+            )}
+          </div>
+        </section>
         {activeWord && (
           <div
             id="jargon-popup"
             role="dialog"
             aria-label={`Explanation for ${activeWord.term}`}
-            className="fixed z-50 mt-2 max-h-[calc(100vh-1rem)] w-64 overflow-y-auto rounded-lg border border-purple-200 bg-white p-3 text-sm font-normal text-gray-800 shadow-lg"
+            className="fixed z-50 mt-2 max-h-[calc(100vh-1rem)] w-[calc(100vw-1rem)] max-w-64 overflow-y-auto rounded-lg border border-[var(--accent-border)] bg-[var(--surface)] p-3 text-sm font-normal text-[var(--text-h)] shadow-lg"
             style={{ top: activeWord.top, left: activeWord.left }}
           >
             <span>{activeWord.explanation}</span>
             <button
               type="button"
               aria-label="Close popup"
-              className="ml-2 font-semibold text-purple-700 hover:underline"
+              className="ml-2 font-semibold text-[var(--accent)] hover:underline"
               onClick={() => setActiveWordState(null)}
             >
               Close
@@ -438,7 +446,7 @@ export default function Article() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="report-title"
-              className="w-full max-w-md rounded-lg bg-white p-6 text-left shadow-xl"
+              className="w-full max-w-md border border-[var(--border)] bg-[var(--surface)] p-6 text-left text-[var(--text-h)] shadow-xl"
             >
               <h3 id="report-title" className="mb-3 text-xl font-bold">
                 Report an issue
@@ -456,20 +464,22 @@ export default function Article() {
                   rows={4}
                   maxLength={500}
                   placeholder="e.g. a jargon explanation is wrong, or images don't load"
-                  className="w-full rounded-lg border border-gray-300 p-3"
+                  className="w-full border border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--text-h)] focus:outline-2 focus:outline-[var(--accent)]"
                   value={reportMessage}
                   onChange={(event) => setReportMessage(event.target.value)}
                 />
-                <p className="mb-3 text-right text-xs text-gray-500">
+                <p className="mb-3 text-right text-xs text-[var(--text)]">
                   {reportMessage.length}/500
                 </p>
                 {reportStatus && (
-                  <p className="mb-3 text-sm text-gray-700">{reportStatus}</p>
+                  <p className="mb-3 text-sm text-[var(--text)]">
+                    {reportStatus}
+                  </p>
                 )}
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2"
+                    className="cursor-pointer border border-[var(--border)] px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-[var(--surface-secondary)]"
                     onClick={() => setIsReportOpen(false)}
                   >
                     Close
@@ -477,7 +487,7 @@ export default function Article() {
                   <button
                     type="submit"
                     disabled={sendingReport || reportMessage.trim() === ""}
-                    className="cursor-pointer rounded-lg bg-purple-600 px-4 py-2 font-semibold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="cursor-pointer bg-[var(--accent-button-bg)] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[var(--accent-button-text)] hover:bg-[var(--accent-button-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {sendingReport ? "Sending..." : "Send"}
                   </button>
@@ -486,8 +496,6 @@ export default function Article() {
             </section>
           </div>
         )}
-
-      </main>
-    </div>
+    </ArticlePageLayout>
   );
 }

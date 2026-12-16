@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 import Navbar from "./Navbar";
 import ArticleCard from "./ArticleCard";
@@ -54,10 +55,10 @@ export default function Favorite() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg)]">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-5xl px-12 pb-20 pt-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-12 pb-20 pt-10">
         <section className="pt-6 pb-4 text-left">
           <h1 className="!m-0 !text-5xl tracking-tight">Your reading list.</h1>
           <p className="!mt-3 font-serif text-lg italic text-[var(--text)]">
@@ -83,6 +84,18 @@ export default function Favorite() {
           )}
         </section>
       </main>
+
+      <footer className="mx-auto w-full max-w-5xl px-12 pb-8">
+        <div className="flex items-center justify-between border-t-4 border-double border-[var(--text-h)] pt-4">
+          <Link to="/mainpage" className="font-serif text-xl font-bold">
+            Jargonot
+          </Link>
+
+          <span className="font-serif text-sm italic text-[var(--text)]">
+            Research, made readable.
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
