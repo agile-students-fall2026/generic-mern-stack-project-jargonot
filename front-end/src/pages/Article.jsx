@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import BackButton from "./Back_Button";
 import DOMPurify from "dompurify";
 import { getArticle } from "../services/articleCache";
 import useFavorites from "../hooks/useFavorites";
 import FavoriteButton from "./Favorite_Button";
 import axios from "axios";
-import Navbar from "./Navbar";
+import ArticlePageLayout from "./ArticlePageLayout";
 import "../styles/Article.css";
 
 const sanitizeOptions = {
@@ -172,28 +172,6 @@ function renderBodyWithGlossary(body, glossary, activeIndex) {
 
   parts.push(body.slice(position));
   return parts;
-}
-
-function ArticlePageLayout({ children }) {
-  return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)]">
-      <Navbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 text-left sm:px-8 sm:pb-12 lg:px-12">
-        {children}
-      </main>
-      <footer className="mx-auto w-full max-w-5xl px-4 pb-8 sm:px-8 lg:px-12">
-        <div className="flex items-center justify-between border-t-4 border-double border-[var(--text-h)] pt-4">
-          <Link to="/mainpage" className="font-serif text-xl font-bold">
-            Jargonot
-          </Link>
-
-          <span className="font-serif text-sm italic text-[var(--text)]">
-            Research, made readable.
-          </span>
-        </div>
-      </footer>
-    </div>
-  );
 }
 
 export default function Article() {
@@ -374,8 +352,8 @@ export default function Article() {
           </button>
         </div>
 
-        <header className="border-b border-[var(--border)] !pt-8 !pb-8 sm:!pt-10 sm:!pb-10">
-          <p className="!mb-6 break-words text-xs font-bold uppercase leading-relaxed tracking-widest text-[var(--accent)] sm:!mb-10">
+        <header className="border-b border-[var(--border)] !pt-6 !pb-6 sm:!pt-8 sm:!pb-8">
+          <p className="!mb-5 break-words text-xs font-bold uppercase leading-relaxed tracking-widest text-[var(--accent)] sm:!mb-8">
             {article.topic} · {article.publication}
           </p>
           <div className="flex items-start justify-between gap-3 sm:gap-4">

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import BackButton from '../Back_Button';
 import { getArticle, invalidateArticle } from "../../services/articleCache";
 import useFavorites from "../../hooks/useFavorites";
 import FavoriteButton from "../Favorite_Button";
+import ArticlePageLayout from "../ArticlePageLayout";
 
 export default function Intermediate() {
     const navigate = useNavigate();
@@ -69,10 +70,22 @@ export default function Intermediate() {
     }, [id]);
 
     if (loading) {
-        return <p role="status" aria-live="polite">Loading Article...</p>;
+        return (
+            <ArticlePageLayout>
+                <p role="status" aria-live="polite" className="py-12 text-sm text-[var(--text)]">
+                    Loading Article...
+                </p>
+            </ArticlePageLayout>
+        );
     }
     if (error || !article) {
-        return <p>{error ?? "Unable to load article."}</p>;
+        return (
+            <ArticlePageLayout>
+                <p role="alert" className="py-12 text-sm text-[var(--accent)]">
+                    {error ?? "Unable to load article."}
+                </p>
+            </ArticlePageLayout>
+        );
     }
 
     const isDejargoned = article.dejargoned?.isDejargoned;
@@ -80,152 +93,127 @@ export default function Intermediate() {
     const jargonWords = article.dejargoned?.jargonWords ?? [];
     const dejargonWords = article.dejargoned?.dejargonWords ?? [];
 
-    return(
-        <div className="min-h-screen bg-white">
-            <header className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-            <h2 className="text-xl font-bold text-purple-600">
-                <Link to="/mainpage">Jargonot</Link>
-            </h2>
-            <a
-            className="font-semibold text-purple-600 hover:underline"
-            href="/dashboard"
-            >
-            My Dashboard
-            </a>
-            </header>
-            <section className="mt-2 mx-4 flex justify-start">
+    return (
+        <ArticlePageLayout>
+            <div className="pt-5">
                 <BackButton />
-            </section>
+            </div>
 
-            <main className="mx-auto w-full max-w-4xl px-6 py-10">
-                <div className="flex-1 mb-4 grid grid-cols-2">
+            <div className="mb-2 mt-6 grid grid-cols-2 border-b border-[var(--border)]">
+                <button
+                    type="button"
+                    aria-label="View original article"
+                    onClick={() => navigate(`/articles/${article.id}/`, { state: { article } })}
+                    className="border-b-2 border-transparent px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--text)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+                >
+                    Original
+                </button>
+                <span
+                    aria-current="page"
+                    className="border-b-2 border-[var(--accent)] px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-[var(--accent)]"
+                >
+                    De-Jargoned
+                </span>
+            </div>
+
+            <header className="border-b border-[var(--border)] !pt-6 !pb-6 sm:!pt-8 sm:!pb-8">
+                <p className="!mb-5 break-words text-xs font-bold uppercase leading-relaxed tracking-widest text-[var(--accent)] sm:!mb-8">
+                    {article.topic} · {article.publication}
+                </p>
+                <div className="flex items-start justify-between gap-3 sm:gap-4">
+                    <h1 className="!m-0 min-w-0 break-words !text-3xl tracking-tight sm:!text-5xl">
+                        {article.title}
+                    </h1>
+                    <FavoriteButton
+                        isFavorite={favoriteIds.has(String(article.id))}
+                        onToggle={() => toggle(article.id)}
+                    />
+                </div>
+            </header>
+
+            {isDejargoned ? (
+                <>
+                    <section className="mt-8 border-b border-[var(--border)] pb-5">
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                            <h2
+                                className="!text-[17.6px] font-medium uppercase tracking-wider text-[var(--text)]"
+                                style={{ fontFamily: "var(--body)" }}
+                            >
+                                Explanation level
+                            </h2>
+                            <div className="flex w-fit border-b border-[var(--border)]">
+                                <button
+                                    type="button"
+                                    aria-label="View beginner explanation"
+                                    onClick={() => navigate(`/articles/${article.id}/dejargoned/b`, { state: { article } })}
+                                    className="border-b-2 border-transparent px-8 py-3 text-center text-xs font-bold uppercase tracking-wider text-[var(--text)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] sm:px-10"
+                                >
+                                    Beginner
+                                </button>
+                                <span
+                                    aria-current="page"
+                                    className="border-b-2 border-[var(--accent)] px-8 py-3 text-center text-xs font-bold uppercase tracking-wider text-[var(--accent)] sm:px-10"
+                                >
+                                    Intermediate
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="mt-8 space-y-8">
+                        <article className="border-b border-[var(--border)] pb-8">
+                            <h2 className="!mb-4 !text-2xl tracking-tight">1. What happened?</h2>
+                            <p className="font-serif text-base leading-relaxed">{dj.whatHappened}</p>
+                        </article>
+                        <article className="border-b border-[var(--border)] pb-8">
+                            <h2 className="!mb-4 !text-2xl tracking-tight">2. Why does it matter?</h2>
+                            <p className="font-serif text-base leading-relaxed">{dj.whyItMatters}</p>
+                        </article>
+                        <article className="border-b border-[var(--border)] pb-8">
+                            <h2 className="!mb-4 !text-2xl tracking-tight">3. What terms should I know?</h2>
+                            <div className="space-y-3">
+                                {jargonWords.map((term, index) => (
+                                    <div key={`${term}-${index}`} className="border border-[var(--border)] bg-[var(--surface-secondary)] p-4">
+                                        <h3 className="text-sm font-bold text-[var(--accent)]">{term}</h3>
+                                        <p className="!mt-1 text-sm leading-relaxed text-[var(--text)]">{dejargonWords[index]}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </article>
+                        <article className="pb-4">
+                            <h2 className="!mb-4 !text-2xl tracking-tight">4. Go Deeper</h2>
+                            <p className="font-serif text-base leading-relaxed">{dj.goDeeper}</p>
+                        </article>
+                    </section>
+                </>
+            ) : (
+                <section className="mt-8 border-t-4 border-double border-[var(--text-h)] py-8 text-center">
                     <button
                         type="button"
-                        aria-label="View original article"
-                        onClick = {() => navigate(`/articles/${article.id}/`,
-                        { state: { article } }
-                    )}
-                        className="bg-purple-600 text-white py-3 font-semibold hover:bg-purple-700">
-                        Original
+                        aria-label={submitting ? "Submitting de-jargon request" : requestSubmitted ? "De-jargon request submitted" : "De-jargon this article"}
+                        onClick={submitDejargonRequest}
+                        disabled={submitting || requestSubmitted}
+                        className="bg-[var(--accent-button-bg)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[var(--accent-button-text)] transition-colors hover:bg-[var(--accent-button-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {submitting && (
+                            <span
+                                aria-hidden="true"
+                                className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent align-[-0.125em]"
+                            />
+                        )}
+                        {submitting
+                            ? "De-jargoning..."
+                            : requestSubmitted
+                              ? "Request submitted"
+                              : "De-jargon this article"}
                     </button>
-                    <div className="bg-gray-600 text-white py-3 font-semibold">
-                        De-Jargoned
-                    </div>
-                </div>
-
-                <div className="m-4">
-                    <p className = "text-lg text-zinc-600 text-left font-semibold uppercase">
-                        { article.topic} | { article.publication }
-                    </p>
-                </div>
-                
-                <div className="mb-2">
-                    <div className="flex items-start justify-between gap-4">
-                        <p className = "mb-2 text-3xl text-left font-bold">
-                            { article.title }
+                    {requestError && (
+                        <p role="alert" className="mt-3 text-sm text-[var(--accent)]">
+                            {requestError}
                         </p>
-                        <FavoriteButton
-                            isFavorite={favoriteIds.has(String(article.id))}
-                            onToggle={() => toggle(article.id)}
-                        />
-                    </div>
-                </div>
-
-                {isDejargoned && (
-                <div className="m-4 flex items-center gap-4">
-                    <p className="text-md font-medium whitespace-nowrap">
-                        Explanation Level
-                    </p>
-
-                    <div className="grid flex-1 grid-cols-3">
-                        <div className="px-5"></div>
-                        <button
-                            type="button"
-                            aria-label="View beginner explanation"
-                            onClick = {() => navigate(`/articles/${article.id}/dejargoned/b`,
-                            { state: { article } }
-                        )}
-                            className="bg-purple-600 text-white px-5 font-semibold hover:bg-purple-700">
-                            Beginner
-                        </button>
-                        <div className="bg-gray-600 text-white px-5 font-semibold">
-                            Intermediate
-                        </div>
-                    </div>
-                </div>
-                )}
-
-                {isDejargoned ? (
-                <section className = "gap-4 m-4 text-black">
-                    <div className = "text-left p-2 border border-gray-300 ">
-                        <p className = "text-2xl font-bold m-6">
-                            1. What happened?
-                        </p>
-                        <p className = "text-base font-normal m-2">
-                            { dj.whatHappened }
-                        </p>
-                    </div>
-                    <div className = "text-left p-2 border border-gray-300">
-                        <p className = "text-2xl font-bold m-6">
-                            2. Why does it matter?
-                        </p>
-                        <p className = "text-base font-normal m-2">
-                            { dj.whyItMatters }
-                        </p>
-                    </div>
-                    <div className = "text-left p-2 border border-gray-300">
-                        <p className = "text-2xl font-bold m-6">
-                            3. What terms should I know? 
-                        </p>
-                        <div className = "text-base font-normal m-2">
-                        <div className="space-y-3">
-                            {jargonWords.map((term, index) => (
-                                <div key={`${term}-${index}`} className="border border-black p-3">
-                                    <h3 className="text-sm font-bold">{term}</h3>
-                                    <p className="mt-1 text-sm">{dejargonWords[index]}</p>
-                                </div>
-                            ))}
-                        </div>
-                        </div>
-                    </div>
-                    <div className = "text-left p-2 border border-gray-300">
-                        <p className = "text-2xl font-bold m-6">
-                            4. Go Deeper
-                        </p>
-                        <p className = "text-base font-normal m-2">
-                            { dj.goDeeper }
-                        </p>
-                    </div>
+                    )}
                 </section>
-                ) : (
-                    <div className="m-4 text-center">
-                        <button
-                            type="button"
-                            aria-label={submitting ? "Submitting de-jargon request" : requestSubmitted ? "De-jargon request submitted" : "De-jargon this article"}
-                            onClick={submitDejargonRequest}
-                            disabled={submitting || requestSubmitted}
-                            className={`${requestSubmitted || submitting ? "bg-gray-600" : "bg-purple-600 hover:bg-purple-700"} px-5 py-3 font-semibold text-white disabled:cursor-not-allowed`}
-                        >
-                            {submitting && (
-                                <span
-                                    aria-hidden="true"
-                                    className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent align-[-0.125em]"
-                                />
-                            )}
-                            {submitting
-                                ? "De-jargoning..."
-                                : requestSubmitted
-                                  ? "Request submitted"
-                                  : "De-jargon this article"}
-                        </button>
-                        {requestError && (
-                            <p role="alert" className="mt-3 text-red-600">
-                                {requestError}
-                            </p>
-                        )}
-                    </div>
-                )}
-            </main>
-        </div>
-    )
+            )}
+        </ArticlePageLayout>
+    );
 }
