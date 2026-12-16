@@ -38,7 +38,7 @@ describe("Favourites API", () => {
       favoriteTopics: ["Algorithms"],
       save: sinon.stub().resolves(),
     };
-    user.favorites.push = (id) => user.favorites.pushedId = id;
+    user.favorites.push = (id) => (user.favorites.pushedId = id);
     user.favorites.pull = (id) => {
       user.favorites = user.favorites.filter((article) => article._id !== id);
     };
@@ -50,13 +50,18 @@ describe("Favourites API", () => {
       return result;
     });
 
-    sinon.stub(Article, "findOne").callsFake(async ({ arxivId }) =>
-      arxivId === favorite.arxivId ? favorite : null
-    );
+    sinon.stub(Article, "findOne").callsFake(({ arxivId }) => {
+      const article = arxivId === favorite.arxivId ? favorite : null;
+      const result = Promise.resolve(article);
+
+      result.select = async () => article;
+
+      return result;
+    });
     sinon.stub(Article, "find").resolves([candidate]);
-    sinon.stub(Article, "findById").callsFake(async (id) =>
-      id === candidate._id ? candidate : null
-    );
+    sinon
+      .stub(Article, "findById")
+      .callsFake(async (id) => (id === candidate._id ? candidate : null));
   });
 
   after(() => {
