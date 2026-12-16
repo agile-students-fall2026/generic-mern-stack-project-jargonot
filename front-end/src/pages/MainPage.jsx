@@ -199,7 +199,8 @@ export default function MainPage() {
 
           {/* Search */}
           <form onSubmit={handleSearch} className="mx-auto mt-10 max-w-2xl">
-            <div className="flex items-center gap-3 border border-[var(--text)] bg-white p-1 pl-4">
+            <div className="flex items-center gap-3 border border-[var(--text)] bg-[var(--surface)] p-1 pl-4">
+              {" "}
               <svg
                 width="18"
                 height="18"
@@ -212,7 +213,6 @@ export default function MainPage() {
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-4-4" />
               </svg>
-
               <input
                 id="search-input"
                 aria-label="Search a topic or article"
@@ -222,10 +222,9 @@ export default function MainPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
-
               <button
                 type="submit"
-                className="bg-[var(--text-h)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[var(--accent)]"
+                className="bg-[var(--button-bg)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[var(--button-text)] hover:bg-[var(--accent-button-bg)] hover:text-white"
               >
                 Search
               </button>
@@ -304,7 +303,7 @@ export default function MainPage() {
                       type="button"
                       disabled={savingTopic}
                       onClick={() => handleAddTopic(topic)}
-                      className="rounded-lg border border-[var(--border)] bg-white px-4 py-2 text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
                     >
                       {topic}
                     </button>
@@ -382,7 +381,7 @@ export default function MainPage() {
                 <Link
                   to={`/articles/${article.id ?? article.arxivId}`}
                   state={{ article: article }}
-                  className="inline-block bg-[var(--accent)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--accent-hover)]"
+                  className="inline-block bg-[var(--accent-button-bg)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[var(--accent-button-text)] transition-colors hover:bg-[var(--accent-button-hover)]"
                 >
                   Visit article
                 </Link>

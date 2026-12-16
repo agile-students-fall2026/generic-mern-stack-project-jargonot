@@ -1,0 +1,21 @@
+services:
+  frontend:
+    build:
+      context: ./front-end
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./back-end
+    env_file:
+      - ./back-end/.env
+    environment:
+      PORT: "3001"
+      FRONT_END_URL: "http://localhost:5173"
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
