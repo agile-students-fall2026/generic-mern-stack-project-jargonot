@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import Navbar from "./Navbar";
+import useFavorites from "../hooks/useFavorites";
 import ArticleCard from "./ArticleCard";
 
 const authConfig = () => {
@@ -13,7 +14,7 @@ export default function Favorite() {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
+  const { removeFavorite } = useFavorites();
   useEffect(() => {
     let cancelled = false;
 
@@ -26,9 +27,11 @@ export default function Favorite() {
       })
       .catch((error) => {
         if (!cancelled) {
-          setError(error.response?.status === 401
+          setError(
+            error.response?.status === 401
               ? "Please log in to see your favourites."
-              : error.message);
+              : error.message
+          );
         }
       })
       .finally(() => {
@@ -43,13 +46,19 @@ export default function Favorite() {
   }, []);
 
   const handleRemove = async (id) => {
-    const previous = favorites;
+    const removedArticle = favorites.find((paper) => paper.id === id);
+
+    setError(null);
     setFavorites((current) => current.filter((paper) => paper.id !== id));
 
     try {
-      await axios.delete(`/api/favorites/${id}`, authConfig());
+      await removeFavorite(id);
     } catch (err) {
-      setFavorites(previous);
+      setFavorites((current) =>
+        removedArticle && !current.some((paper) => paper.id === id)
+          ? [...current, removedArticle]
+          : current
+      );
       setError(err.message);
     }
   };
@@ -69,7 +78,9 @@ export default function Favorite() {
         <section className="mt-2">
           {error && <p className="mb-4 text-red-600">{error}</p>}
           {loading ? (
-            <p role="status" aria-live="polite">Loading favourites...</p>
+            <p role="status" aria-live="polite">
+              Loading favourites...
+            </p>
           ) : favorites.length === 0 ? (
             <p>You haven't saved any papers yet</p>
           ) : (
