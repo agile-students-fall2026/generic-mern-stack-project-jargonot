@@ -26,6 +26,7 @@ const Catalog = () => {
   const [moreError, setMoreError] = useState(null);
   const [searchStats, setSearchStats] = useState(null);
   const [searchOffset, setSearchOffset] = useState(0);
+  const [subjectsOpen, setSubjectsOpen] = useState(false);
   const { favoriteIds, toggle } = useFavorites();
 
   // on initial load
@@ -276,14 +277,41 @@ const Catalog = () => {
         </section>
 
         {/* Catalog layout */}
-        <div className="grid grid-cols-[210px_minmax(0,1fr)] gap-8 border-t-4 border-double border-[var(--text-h)] pt-6">
+        <div className="grid grid-cols-1 gap-6 border-t-4 border-double border-[var(--text-h)] pt-6 md:grid-cols-[210px_minmax(0,1fr)] md:gap-8">
           {/* Subject sidebar */}
-          <aside className="border-r border-[var(--border)] pr-5">
-            <h3 className="mb-5 text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+          <aside className="border-b border-[var(--border)] pb-4 md:border-r md:border-b-0 md:pb-0 md:pr-5">
+            <button
+              type="button"
+              aria-expanded={subjectsOpen}
+              aria-controls="subject-filter-list"
+              onClick={() => setSubjectsOpen((open) => !open)}
+              className="flex w-full items-center justify-between py-2 text-left md:hidden"
+            >
+              <span className="text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
+                Subjects
+              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className={`h-4 w-4 text-[var(--accent)] transition-transform ${
+                  subjectsOpen ? "rotate-180" : ""
+                }`}
+              >
+                <path d="m5 7.5 5 5 5-5" />
+              </svg>
+            </button>
+
+            <h3 className="mb-5 hidden text-xs font-bold uppercase tracking-widest text-[var(--accent)] md:block">
               Subjects
             </h3>
 
-            <div className="flex flex-col gap-1">
+            <div
+              id="subject-filter-list"
+              className={`${subjectsOpen ? "flex" : "hidden"} flex-col gap-1 md:flex`}
+            >
               {topics.map((item) => (
                 <button
                   key={item}
