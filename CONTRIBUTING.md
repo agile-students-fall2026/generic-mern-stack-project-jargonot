@@ -17,7 +17,8 @@ Each of our sprint takes two weeks.
 Daily standups occur every Monday and Wednesday at 9:00 AM, and Friday at 12:00 PM. Members are expected to be present synchronously, and members will not cover for other members who do not participate. A member who makes no progress on a task for two standups or more in a row will be reported to management.
 
 ### Coding standards
-TBD
+Please read the `eslint.config.mjs` file in our frontend and backend folder to learn more about our coding standards.
+To confirm if your code is following the standards, from the `back-end` or `front-end` directory, run `npm run lint` to perform linting tests.
 
 ## Git workflow
 Jargonot follows the Git feature-branch workflow. To make changes, contributors should:
@@ -65,7 +66,7 @@ For backend deployment, you need to set up your .env file:
 
 ... TBD
 
-## Building and testing
+## Build & Test
 
 To deploy and test Jargonot locally, first clone this repo:
 ```
@@ -78,41 +79,14 @@ Then, enter the backend:
 cd back-end
 ```
 
-For backend deployment, you need to set up your .env file:
-1. Duplicate the `.env.example` file located in the `back-end` folder, and rename it to `.env`. For graders, please skip all below and use the `.env` file we provide in our team channel.
-2. Set up your Mockaroo account.
-    - Create a Mockaroo account if you haven't already.
-    - Open [our shared schema](https://mockaroo.com/befa3120) and clone/save it to your account.
-    - Create a Mock API endpoint called jargonot_research_articles and add this:
-    ```
-    schema "Jargonot Research Articles"
-    generate 20
-    ```
-    - You can check your `MOCKAROO_API_KEY` and `MOCKAROO_API_URL` on your API page.
-3. Connect to our MongoDB database for `MONGODB_URI`. For security, please contact our team directly for more details.
-4. Log in to [OpenAI API Platform](https://platform.openai.com/api-keys). Click on "Create new secret key" to generate a new API key, and paste it as `OPENAI_API_KEY`.
-5. Open a terminal. Execute:
-    ```
-    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-    ```
-    to generate a JWT secret key. Paste it into `JWT_SECRET`.
+For backend deployment, you need to set up your .env file per the instructions given in the "Local environment" section above.
 
-Use npm to install packages and start connection:
+From the project root directory, with your Docker Desktop active, execute:
 ```
-npm install
-npm start
+docker compose up --build
 ```
-
-In a new terminal, navigate to the frontend:
-```
-cd front-end
-```
-
-Then use npm to install packages and run the app:
-```
-npm install
-npm run dev
-```
+To build and run an up-to-date version image of the website.
 
 ### Testing
-From the `back-end` directory, run `npm test`.
+From the `back-end` directory, run `npm run test` to perform unit tests.
+From the `back-end` or `front-end` directory, run `npm run lint` to perform linting tests.
