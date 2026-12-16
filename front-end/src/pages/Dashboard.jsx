@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "./Navbar";
 
@@ -57,10 +57,10 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg)]">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-12 pb-12 text-left">
+      <main className="mx-auto max-w-5xl flex-1 px-12 pb-12 text-left">
         <section className="flex flex-wrap items-start justify-between gap-6 pt-6 pb-8">
           <div>
             <h1 className="!m-0 !text-5xl tracking-tight">Your dashboard.</h1>
@@ -97,6 +97,18 @@ export default function Dashboard() {
           ))}
         </section>
       </main>
+
+      <footer className="mx-auto w-full max-w-5xl px-12 pb-8">
+        <div className="flex items-center justify-between border-t-4 border-double border-[var(--text-h)] pt-4">
+          <Link to="/mainpage" className="font-serif text-xl font-bold">
+            Jargonot
+          </Link>
+
+          <span className="font-serif text-sm italic text-[var(--text)]">
+            Research, made readable.
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
