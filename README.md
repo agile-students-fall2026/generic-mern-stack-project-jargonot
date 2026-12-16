@@ -1,5 +1,8 @@
 # Jargonot 
-Jargonot is a mobile web app that makes complex research papers more accessible for students and researchers by allowing users to filter by their interests, summarizing the content of the paper, simplifying the language used in the paper, and letting users save helpful papers. 
+Jargonot is a mobile web app that makes complex research papers more accessible for students and researchers by allowing users to filter by their interests, summarizing the content of the paper, simplifying the language used in the paper, and letting users save helpful papers.
+
+## Accessing the Website
+Visit Jargonot [here](http://107.170.79.187:5173)!
 
 
 ## Product Vision Statement
@@ -57,25 +60,15 @@ For backend deployment, you need to set up your .env file:
     ```
     to generate a JWT secret key. Paste it into `JWT_SECRET`.
 
-Use npm to install packages and start connection:
+From the project root directory, with your Docker Desktop active, execute:
 ```
-npm install
-npm start
+docker compose up --build
 ```
-
-In a new terminal, navigate to the frontend:
-```
-cd front-end
-```
-
-Then use npm to install packages and run the app:
-```
-npm install
-npm run dev
-```
+To build and run an up-to-date version image of the website.
 
 ### Testing
-From the `back-end` directory, run `npm test`.
+From the `back-end` directory, run `npm run test` to perform unit tests.
+From the `back-end` or `front-end` directory, run `npm run lint` to perform linting tests.
 
 ## Resources
 [arXiv Computing Research Repository](https://info.arxiv.org/help/cs/index.html).
