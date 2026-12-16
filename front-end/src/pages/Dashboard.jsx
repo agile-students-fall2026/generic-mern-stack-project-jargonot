@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import BackButton from './Back_Button';
+import Navbar from "./Navbar";
 
 export default function Dashboard() {
   const [userName, setUserName] = useState("");
@@ -57,26 +57,21 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-xl font-bold text-purple-600">
-          <Link to="/mainpage">Jargonot</Link>
-        </h2>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="cursor-pointer font-semibold text-purple-600 hover:underline"
-        >
-          Log Out
-        </button>
-      </header>
-      <section className="mt-2 mx-4 flex justify-start">
-        <BackButton />
-      </section>
+    <div className="min-h-screen bg-[var(--bg)]">
+      <Navbar />
 
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
+      <main className="mx-auto w-full max-w-5xl px-12 pb-20 pt-10">
         <section className="mb-8">
-          <h1 className="mb-1 text-3xl font-bold">My Dashboard</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="mb-1 text-3xl font-bold">My Dashboard</h1>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="font-semibold text-purple-600 hover:underline"
+            >
+              Log Out
+            </button>
+          </div>
           <p className="text-gray-600">Welcome back, {userName}!</p>
         </section>
 

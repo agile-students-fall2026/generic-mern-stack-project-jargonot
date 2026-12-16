@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import BackButton from './Back_Button';
 import axios from "axios";
+import Navbar from "./Navbar";
 
 const authConfig = () => {
   const token = localStorage.getItem("token");
@@ -54,23 +54,10 @@ export default function Favorite() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-xl font-bold text-purple-600">
-          <Link to="/mainpage">Jargonot</Link>
-        </h2>
-        <a
-          className="font-semibold text-purple-600 hover:underline"
-          href="/dashboard"
-        >
-          My Dashboard
-        </a>
-      </header>
-      <section className="mt-2 mx-4 flex justify-start">
-        <BackButton />
-      </section>
+    <div className="min-h-screen bg-[var(--bg)]">
+      <Navbar />
 
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
+      <main className="mx-auto w-full max-w-5xl px-12 pb-20 pt-10">
         <section className="mb-8">
           <h1 className="mb-1 text-3xl font-bold">My Favourites</h1>
           <p className="text-gray-600">Your saved papers</p>
