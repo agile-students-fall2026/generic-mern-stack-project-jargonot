@@ -1,6 +1,6 @@
 .article-content {
   line-height: 1.8;
-  color: CanvasText;
+  color: var(--text-h);
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -72,12 +72,14 @@
 
 .article-content th,
 .article-content td {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border);
   padding: 0.75rem;
+  vertical-align: top;
 }
 
 .article-content th {
-  background-color: #f3f4f6;
+  background-color: var(--surface-secondary);
+  color: var(--text-h);
   font-weight: 600;
 }
 
@@ -106,23 +108,141 @@
 }
 
 .article-content .ltx_item {
-  position: relative;
-  padding-left: 1.5rem;
+  position: static;
+  padding-left: 0;
   margin-bottom: 0.75rem;
   list-style: none;
 }
 
 .article-content .ltx_item > .ltx_tag_item {
-  position: absolute;
-  left: 0;
-  top: 0;
+  position: static;
+  display: inline-block;
+  margin-right: 0.5rem;
+  font-weight: 600;
 }
 
 .article-content .ltx_item > .ltx_para,
 .article-content .ltx_item > p {
   margin: 0;
+  display: inline;
 }
 
+.article-content .ltx_item > .ltx_para > p {
+  display: inline;
+}
 .article-content .ltx_item p {
   margin-bottom: 0.5rem;
+}
+
+.article-content code,
+.article-content .ltx_font_typewriter {
+  display: inline;
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background-color: var(--code-bg);
+  color: var(--text-h);
+  padding: 0.1em 0.25em;
+}
+
+/* Code blocks */
+.article-content pre,
+.article-content .ltx_verbatim,
+.article-content .ltx_listing {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  background-color: var(--code-bg);
+  color: var(--text-h);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  margin: 1.5rem 0;
+  tab-size: 4;
+}
+
+.article-content pre code {
+  padding: 0;
+  background: transparent;
+  white-space: inherit;
+}
+
+.article-content .ltx_listingline {
+  display: block;
+  margin: 0;
+  white-space: pre;
+}
+
+.article-content .ltx_equation,
+.article-content .ltx_equationgroup {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.article-content .ltx_listingline {
+  line-height: 1.5;
+}
+
+.article-content .ltx_listing p,
+.article-content .ltx_verbatim p {
+  margin: 0;
+}
+
+.article-content .ltx_listing {
+  white-space: normal;
+}
+
+.article-content .ltx_float_algorithm .ltx_listing {
+  white-space: normal;
+  padding: 1rem;
+  line-height: 1.5;
+}
+
+.article-content .ltx_float_algorithm .ltx_listingline {
+  display: block;
+  white-space: normal;
+  margin: 0;
+  padding: 0.2rem 0;
+  line-height: 1.5;
+}
+
+.article-content .ltx_tag_listingline {
+  display: inline-block;
+  min-width: 2rem;
+  margin-right: 0.5rem;
+  color: var(--text);
+  vertical-align: baseline;
+}
+
+.article-content .ltx_listingline math[display="inline"] {
+  display: inline math;
+}
+
+/* Source code listing formatting */
+
+.article-content .ltx_lstlisting .ltx_listing {
+  white-space: normal;
+}
+
+.article-content .ltx_lstlisting .ltx_listingline {
+  display: block;
+  white-space: normal;
+  margin: 0;
+  padding: 0.15rem 0;
+  line-height: 1.5;
+}
+
+.article-content .ltx_lstlisting .ltx_font_typewriter {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.article-content .ltx_lstlisting .ltx_lst_space {
+  white-space: pre;
 }
