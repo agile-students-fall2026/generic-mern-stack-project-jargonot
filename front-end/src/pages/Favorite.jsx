@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import BackButton from './Back_Button';
 import axios from "axios";
+import Navbar from "./Navbar";
+import ArticleCard from "./ArticleCard";
 
 const authConfig = () => {
   const token = localStorage.getItem("token");
@@ -54,29 +54,18 @@ export default function Favorite() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h2 className="text-xl font-bold text-purple-600">
-          <Link to="/mainpage">Jargonot</Link>
-        </h2>
-        <a
-          className="font-semibold text-purple-600 hover:underline"
-          href="/dashboard"
-        >
-          My Dashboard
-        </a>
-      </header>
-      <section className="mt-2 mx-4 flex justify-start">
-        <BackButton />
-      </section>
+    <div className="min-h-screen bg-[var(--bg)]">
+      <Navbar />
 
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
-        <section className="mb-8">
-          <h1 className="mb-1 text-3xl font-bold">My Favourites</h1>
-          <p className="text-gray-600">Your saved papers</p>
+      <main className="mx-auto w-full max-w-5xl px-12 pb-20 pt-10">
+        <section className="pt-6 pb-4 text-left">
+          <h1 className="!m-0 !text-5xl tracking-tight">Your reading list.</h1>
+          <p className="!mt-3 font-serif text-lg italic text-[var(--text)]">
+            All of your favorite papers in one place.
+          </p>
         </section>
 
-        <section className="space-y-4">
+        <section className="mt-2">
           {error && <p className="mb-4 text-red-600">{error}</p>}
           {loading ? (
             <p role="status" aria-live="polite">Loading favourites...</p>
@@ -84,35 +73,12 @@ export default function Favorite() {
             <p>You haven't saved any papers yet</p>
           ) : (
             favorites.map((paper) => (
-              <article
+              <ArticleCard
                 key={paper.id}
-                className="rounded-lg border border-gray-200 p-6"
-              >
-                <div>
-                  <p className="mb-2 text-sm text-gray-500">
-                    {paper.topic} | {paper.publication} |{" "}
-                    {paper.readingTimeMinutes} min read
-                  </p>
-                  <h4 className="mb-2 text-lg font-bold">{paper.title}</h4>
-                  <p className="mb-4 text-gray-600">{paper.abstract}</p>
-                  <div className="flex items-center gap-4">
-                    <Link
-                      className="font-semibold text-purple-600 hover:underline"
-                      to={`/articles/${paper.id}`}
-                      state={{ article: paper }}
-                    >
-                      Read Article →
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(paper.id)}
-                      className="text-sm font-medium text-gray-500 hover:text-gray-700"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              </article>
+                details={paper}
+                isFavorite={true}
+                onToggleFavorite={handleRemove}
+              />
             ))
           )}
         </section>
