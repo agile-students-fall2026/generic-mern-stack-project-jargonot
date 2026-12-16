@@ -8,11 +8,11 @@ export default function Navbar() {
 
   return (
     <header className="bg-[var(--bg)]">
-      <div className="mx-auto max-w-5xl px-12">
+      <div className="mx-auto max-w-5xl px-4 sm:px-8 lg:px-12">
         <div className="pt-7 pb-5 text-center">
           <NavLink
             to="/mainpage"
-            className="font-serif text-6xl font-bold tracking-tight"
+            className="font-serif text-4xl font-bold tracking-tight sm:text-6xl"
           >
             Jargonot
           </NavLink>
@@ -22,7 +22,7 @@ export default function Navbar() {
           </p>
         </div>
 
-        <nav className="flex items-center justify-center gap-9 border-t border-b-4 border-double border-[var(--text-h)] py-3">
+        <nav className="flex flex-wrap items-center justify-center gap-3 border-t border-b-4 border-double border-[var(--text-h)] py-3 text-xs sm:gap-9 sm:text-sm">
           <NavLink to="/mainpage" className={navClass}>
             Home
           </NavLink>
