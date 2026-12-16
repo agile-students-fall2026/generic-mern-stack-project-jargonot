@@ -176,10 +176,16 @@ function renderBodyWithGlossary(body, glossary, activeIndex) {
 export default function Article() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const [article, setArticle] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [activeWord, setActiveWord] = useState(null);
+  const [articleResult, setArticleResult] = useState({
+    id: null,
+    article: null,
+    error: null,
+  });
+  const [activeWordState, setActiveWordState] = useState(null);
+  const article = articleResult.id === id ? articleResult.article : null;
+  const error = articleResult.id === id ? articleResult.error : null;
+  const loading = articleResult.id !== id;
+  const activeWord = activeWordState?.articleId === id ? activeWordState : null;
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
   const [reportStatus, setReportStatus] = useState("");
@@ -188,29 +194,22 @@ export default function Article() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setArticle(null);
-    setActiveWord(null);
 
     getArticle(id)
       .then((articleData) => {
         if (!cancelled) {
-          setArticle(articleData);
+          setArticleResult({ id, article: articleData, error: null });
         }
       })
       .catch((requestError) => {
         if (!cancelled) {
-          setError(
-            requestError.response?.status === 404
+          setArticleResult({
+            id,
+            article: null,
+            error: requestError.response?.status === 404
               ? "Article not found."
-              : "Unable to load article."
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
+              : "Unable to load article.",
+          });
         }
       });
 
@@ -257,12 +256,13 @@ export default function Article() {
     }
 
     if (activeWord?.index === index) {
-      setActiveWord(null);
+      setActiveWordState(null);
       return;
     }
 
     const rect = button.getBoundingClientRect();
-    setActiveWord({
+    setActiveWordState({
+      articleId: id,
       index,
       term: entry.term,
       explanation: entry.explanation,
@@ -300,17 +300,15 @@ export default function Article() {
   };
 
   // format the list of authors to be readable
-  let authorList = "";
-  if (article.authors.length === 1) {
-    authorList = article.authors[0];
-  } else if (article.authors.length === 2) {
-    authorList = `${article.authors[0]} and ${article.authors[1]}`;
-  } else {
-    authorList = article.authors
-      .slice(0, -1)
-      .join(", ")
-      .concat(", and ", article.authors.slice(-1));
-  }
+  const authorList =
+    article.authors.length === 1
+      ? article.authors[0]
+      : article.authors.length === 2
+        ? `${article.authors[0]} and ${article.authors[1]}`
+        : article.authors
+            .slice(0, -1)
+            .join(", ")
+            .concat(", and ", article.authors.slice(-1));
 
   return (
     <div className="min-h-screen bg-white">
@@ -427,7 +425,7 @@ export default function Article() {
               type="button"
               aria-label="Close popup"
               className="ml-2 font-semibold text-purple-700 hover:underline"
-              onClick={() => setActiveWord(null)}
+              onClick={() => setActiveWordState(null)}
             >
               Close
             </button>

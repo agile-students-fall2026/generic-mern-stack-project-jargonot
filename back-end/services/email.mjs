@@ -34,7 +34,8 @@ export async function sendPasswordResetEmail(
     html:
       `<p>Your Jargonot password reset code is:</p>` +
       `<h2>${resetCode}</h2>` +
-      `<p>The code is valid for 1 hour.</p>`,
+      `<p>The code is valid for 1 hour.</p>` +
+      `<p><a href="${resetPageLink}">Reset your password</a></p>`,
   });
 }
 

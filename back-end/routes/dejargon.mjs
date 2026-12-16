@@ -42,7 +42,7 @@ router.post("/:id", async (req, res) => {
     let result;
     try {
       result = JSON.parse(await dejargonArticle(article));
-    } catch (error) {
+    } catch {
       return res.status(502).json({ error: "Unable to dejargon article" });
     }
 

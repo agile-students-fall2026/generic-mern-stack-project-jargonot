@@ -17,7 +17,7 @@ const authenticateToken = async (req, res, next) => {
 
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
+  } catch {
     return res.status(401).json({
       success: false,
       message: "Please log in again",

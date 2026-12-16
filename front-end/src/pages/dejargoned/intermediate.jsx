@@ -9,9 +9,14 @@ import FavoriteButton from "../Favorite_Button";
 export default function Intermediate() {
     const navigate = useNavigate();
     const { id } = useParams();
-    const [article, setArticle] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [articleResult, setArticleResult] = useState({
+        id: null,
+        article: null,
+        error: null,
+    });
+    const article = articleResult.id === id ? articleResult.article : null;
+    const error = articleResult.id === id ? articleResult.error : null;
+    const loading = articleResult.id !== id;
     const [requestSubmitted, setRequestSubmitted] = useState(false);
     const [requestError, setRequestError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
@@ -23,7 +28,11 @@ export default function Intermediate() {
         try {
             await axios.post(`/api/dejargon/${encodeURIComponent(id)}`);
             invalidateArticle(id);
-            setArticle(await getArticle(id));
+            setArticleResult({
+                id,
+                article: await getArticle(id),
+                error: null,
+            });
             setRequestSubmitted(true);
         } catch (requestError) {
             console.error("Unable to submit dejargon request:", requestError);
@@ -35,28 +44,22 @@ export default function Intermediate() {
 
     useEffect(() => {
         let cancelled = false;
-        setLoading(true);
-        setError(null);
-        setArticle(null);
 
         getArticle(id)
             .then((articleData) => {
                 if (!cancelled) {
-                    setArticle(articleData);
+                    setArticleResult({ id, article: articleData, error: null });
                 }
             })
             .catch((requestError) => {
                 if (!cancelled) {
-                    setError(
-                        requestError.response?.status === 404
+                    setArticleResult({
+                        id,
+                        article: null,
+                        error: requestError.response?.status === 404
                             ? "Article not found."
-                            : "Unable to load article."
-                    );
-                }
-            })
-            .finally(() => {
-                if (!cancelled) {
-                    setLoading(false);
+                            : "Unable to load article.",
+                    });
                 }
             });
 

@@ -28,10 +28,6 @@ const Catalog = () => {
   const [searchOffset, setSearchOffset] = useState(0);
   const { favoriteIds, toggle } = useFavorites();
 
-  useEffect(() => {
-    setPage(1);
-  }, [topic]);
-
   // on initial load
   useEffect(() => {
     let cancelled = false;
@@ -109,7 +105,7 @@ const Catalog = () => {
       setSearchOffset((previous) => previous + stats.candidatesFound);
 
       setSearchStats(stats);
-    } catch (err) {
+    } catch {
       setMoreError("Unable to complete the arXiv search. Please try again.");
     } finally {
       setSearchingMore(false);
@@ -118,6 +114,7 @@ const Catalog = () => {
 
   const handleTopicClick = (newTopic) => {
     const params = new URLSearchParams(searchParams);
+    setPage(1);
 
     if (newTopic === "All") {
       params.delete("topic");
