@@ -38,7 +38,9 @@ export async function searchAvailableArticles(
         searchStats.newlyStored++;
       }
 
-      const { body, bodyHTML, ...summary } = savedArticle;
+      const summary = { ...savedArticle };
+      delete summary.body;
+      delete summary.bodyHTML;
       availableArticles.push(summary);
     } catch (err) {
       if (err.message === "Article has unsupported HTML content") {
