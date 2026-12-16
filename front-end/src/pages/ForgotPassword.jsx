@@ -31,54 +31,94 @@ function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center">
-      <div className="w-full max-w-md p-8">
-        <h1 className="text-3xl font-bold text-center">Forgot Password</h1>
-        <p className="text-gray-500 text-center mt-2">
-          Enter your email and we'll send you a code to reset your password
-        </p>
-
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="mt-8 flex flex-col gap-4"
-        >
-          <div>
-            <label htmlFor="email" className="block mb-2 font-medium">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
-              className="w-full border border-gray-300 rounded-lg p-3"
-            />
+    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
+      {/* Masthead */}
+      <header className="mx-auto w-full max-w-5xl px-12">
+        <div className="border-b-4 border-double border-[var(--text-h)] pt-7 pb-5 text-center">
+          <div className="font-serif text-6xl font-bold tracking-tight">
+            Jargonot
           </div>
 
-          {error !== "" ? (
-            <p className="text-red-600 text-sm text-center">{error}</p>
-          ) : null}
+          <p className="!mt-2 font-serif text-sm italic text-[var(--text)]">
+            Research, made readable
+          </p>
+        </div>
+      </header>
 
-          <button
-            type="submit"
-            className="w-full mt-4 bg-purple-600 text-white p-3 rounded-lg font-semibold hover:bg-purple-700"
-          >
-            Send Code
-          </button>
-        </form>
+      {/* Password recovery form */}
+      <main className="flex flex-1 items-center justify-center px-12 py-12">
+        <div className="w-full max-w-md">
+          <h1 className="!m-0 !text-5xl text-center tracking-tight">
+            Forgot password?
+          </h1>
 
-        <p className="text-center mt-6 text-gray-600">
-          Remembered it?{" "}
-          <Link
-            to="/login"
-            className="text-purple-600 font-semibold hover:underline"
+          <p className="!mt-4 text-center font-serif text-lg italic text-[var(--text)]">
+            Enter your email to receive a password reset code.
+          </p>
+
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="mt-10 flex flex-col gap-5 text-left"
           >
-            Log In
-          </Link>
-        </p>
-      </div>
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-2 block text-base font-medium"
+              >
+                Email
+              </label>
+
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Enter your email"
+                className="w-full border border-[var(--border)] bg-[var(--surface)] px-5 py-4 text-base text-[var(--text-h)] outline-none focus:border-[var(--accent)]"
+              />
+            </div>
+
+            {/* Error message */}
+            {error !== "" && (
+              <p
+                role="alert"
+                className="border-l-2 border-[var(--accent)] bg-[var(--accent-bg)] p-3 text-sm text-[var(--accent)]"
+              >
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="mt-2 w-full bg-[var(--accent-button-bg)] py-5 text-sm font-bold uppercase tracking-widest text-[var(--accent-button-text)] transition-colors hover:bg-[var(--accent-button-hover)]"
+            >
+              Send Code
+            </button>
+          </form>
+
+          <p className="!mt-7 text-center text-base text-[var(--text)]">
+            Remember your password?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-[var(--accent)] hover:underline"
+            >
+              Log In
+            </Link>
+          </p>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="mx-auto w-full max-w-5xl px-12 pb-8">
+        <div className="flex items-center justify-between border-t-4 border-double border-[var(--text-h)] pt-4">
+          <span className="font-serif text-xl font-bold">Jargonot</span>
+
+          <span className="font-serif text-sm italic text-[var(--text)]">
+            Research, made readable.
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
